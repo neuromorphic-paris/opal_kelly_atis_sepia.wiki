@@ -1,4 +1,4 @@
-See https://github.com/neuromorphic-paris/sepia/wiki/Handle-exceptions for details on the exceptions' role
+See https://github.com/neuromorphic-paris/sepia/wiki/Handle-exceptions for details on the exceptions' role.
 
 ## Camera exceptions
 
