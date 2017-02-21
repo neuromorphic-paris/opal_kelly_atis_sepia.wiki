@@ -33,7 +33,7 @@ namespace opalKellyAtisSepia {
 }
 ```
 
-`opalKellyAtisSepia::SpecialisedCamera` represents a template-specialized ATIS connected to an Opal Kelly board. It inherits `sepia::SpecialisedCamera` (see https://github.com/neuromorphic-paris/sepia/wiki/sepia%3A%3ASpecialisedCamera) and `opalKellyAtisSepia::Camera`.
+`opalKellyAtisSepia::SpecialisedCamera` represents a template-specialized ATIS connected to an Opal Kelly board. It inherits [[sepia::SpecialisedCamera|https://github.com/neuromorphic-paris/sepia/wiki/sepia%3A%3ASpecialisedCamera]] and `opalKellyAtisSepia::Camera`.
 
 ```cpp
 namespace opalKellyAtisSepia {
