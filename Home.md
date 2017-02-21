@@ -1,0 +1,3 @@
+The following pages contain the Opal Kelly Atis Sepia documentation, meant for advanced users looking for specific information. The header [&lt;opalKellyAtisSepia.hpp&gt;](../blob/master/source/opalKellyAtisSepia.hpp) includes the header [&lt;sepia.hpp&gt;](../blob/master/source/sepia.hpp). Using the header [&lt;opalKellyAtisSepia.hpp&gt;](../blob/master/source/opalKellyAtisSepia.hpp) requires linking to `libopalkellyfrontpanel`.
+
+- [[Camera]]
