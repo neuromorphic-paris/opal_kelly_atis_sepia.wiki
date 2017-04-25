@@ -27,7 +27,7 @@ std::unique_ptr<opalKellyAtisSepia::Camera> opalKellyAtisSepia::make_camera(
 - `handleEvent` is any object for which the expression `handleEvent(atisEvent)`, where atisEvent is a sepia::AtisEvent, is correct.
 - `handleException` is any object for which the expression `handleException(std::exception_ptr exception)` is correct.
 - `unvalidatedParameter` represents the camera settings. See [Manipulate the parameters](#manipulate-the-parameters) for details.
-- `fifoSize` is the number of `sepia::Event` that can be stored in Sepia's buffer. Unlike the FIFO on the ATIS, this buffer is stored on the computer. It makes it possible to poll the ATIS to avoid a FIFO overflow even if the handling algorithm is not real-time. `1 << 24` equals 16 MiB (roughly 16.7 MB).
+- `fifoSize` is the number of `sepia::AtisEvent` objects that can be stored in Sepia's buffer. Unlike the FIFO on the ATIS, this buffer is stored on the computer. It makes it possible to poll the ATIS to avoid a FIFO overflow even if the handling algorithm is not real-time. `1 << 24` equals 16 MiB (roughly 16.7 MB).
 - `serial` is the target ATIS serial number. If the provided serial is an empty string, a camera is randomly chosen among the available ones. Use the static method `opalKellyAtisSepia::Camera::availableSerials()` to list the available cameras.
 - `sleepDuration` is the sleep time between two empty camera polls. It is a trade-off between little latency (short sleep duration) and little processor usage (long sleep duration).
 
