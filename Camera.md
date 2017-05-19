@@ -6,7 +6,7 @@ In header [&lt;opalKellyAtisSepia.hpp&gt;](../blob/master/source/opalKellyAtisSe
 namespace opalKellyAtisSepia {
     class Camera {
         public:
-            /// availableSerials returns a set of ports in which an Opal Kelly ATIS is connected.
+            /// availableSerials returns the connected Opal Kelly ATIS cameras' serials.
             static std::unordered_set<std::string> availableSerials();
 
             /// defaultParameter returns the default parameter used by the Opal Kelly ATIS.
@@ -63,8 +63,8 @@ namespace opalKellyAtisSepia {
 
 ```cpp
 auto camera = opalKellyAtisSepia::make_camera(
-    [](sepia::Event event) {
-        // do something with event
+    [](sepia::AtisEvent atisEvent) {
+        // do something with atisEvent
     },
     [](std::exception_ptr exception) {
         // do something with exception
