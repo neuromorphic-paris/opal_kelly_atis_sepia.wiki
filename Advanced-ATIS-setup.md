@@ -61,7 +61,7 @@ To specify the parameters, one must write a JSON file. It consists in a text fil
     "selectFirstRow":              true,
     "applySelectionTo":            "changeDetection",
     "selectionIsRegionOfInterest": false,
-    "sendFakeEventPeriodically": false,
+    "sendFakeEventPeriodically":   false,
     "changeDetection": {
         "resetSwitchBulkPotential":     207,
         "photoreceptorFeedback":        243,
