@@ -1,6 +1,6 @@
 The following pages contain user guides, recommended as a starting point to understand the library:
 
-- [[non-free resources]]
+- [[non free resources]]
 - [[advanced ATIS setup]]
 - [[handle exceptions]]
 
