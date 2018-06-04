@@ -1,5 +1,3 @@
-## Table of contents
-
 1. [opalKellyAtisSepia::make_camera arguments](#opalkellyatissepia-make-camera-arguments)
 2. [Manipulate the parameters](#manipulate-the-parameters)
   1. [The parameters role](#the-parameters-role)
