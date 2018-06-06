@@ -1,8 +1,6 @@
-1. [opalKellyAtisSepia::make_camera arguments](#opalkellyatissepia-make-camera-arguments)
-2. [Manipulate the parameters](#manipulate-the-parameters)
-  1. [The parameters role](#the-parameters-role)
-  2. [Change the operating mode](#change-the-operating-mode)
-  3. [Change the biases](#change-the-biases)
+1. [the parameters role](#the-parameters-role)
+2. [change the operating mode](#change-the-operating-mode)
+3. [change the biases](#change-the-biases)
 
 ---
 
@@ -22,139 +20,115 @@ std::unique_ptr<opalKellyAtisSepia::Camera> opalKellyAtisSepia::make_camera(
 
 ```
 
-- `handleEvent` is any object for which the expression `handleEvent(atisEvent)`, where atisEvent is a sepia::AtisEvent, is correct.
-- `handleException` is any object for which the expression `handleException(std::exception_ptr exception)` is correct.
-- `unvalidatedParameter` represents the camera settings. See [Manipulate the parameters](#manipulate-the-parameters) for details.
-- `fifoSize` is the number of `sepia::AtisEvent` objects that can be stored in Sepia's buffer. Unlike the FIFO on the ATIS, this buffer is stored on the computer. It makes it possible to poll the ATIS to avoid a FIFO overflow even if the handling algorithm is not real-time. `1 << 24` equals 16 MiB (roughly 16.7 MB).
-- `serial` is the target ATIS serial number. If the provided serial is an empty string, a camera is randomly chosen among the available ones. Use the static method `opalKellyAtisSepia::Camera::availableSerials()` to list the available cameras.
-- `sleepDuration` is the sleep time between two empty camera polls. It is a trade-off between little latency (short sleep duration) and little processor usage (long sleep duration).
+### the parameters role
 
-In c++, you need to specify every argument listed before the one you want to modify. As an example, if you want to use the camera with serial *141100086C*, but are willing to keep the default `unvalidatedParameter` and `fifoSize`, you need to write:
+The parameters define the camera settings, firmware, bias and operating mode. To read parameters from the file *paramters.json*, the following code can be used:
 
 ```cpp
-auto camera = opalKellyAtisSepia::make_camera(
-    handleEvent,
-    handleException,
-    sepia::make_unique<sepia::UnvalidatedParameter>(std::string()),
-    1 << 24,
-    "141100086C"
-);
+auto camera = opal_kelly_atis_sepia::make_camera(
+    [](sepia::atis_event atis_event) {
+        // do something with atis_event
+    },
+    [](std::exception_ptr exception) {
+        // do something with exception
+    },
+    sepia::make_unique<sepia::unvalidated_parameter>(sepia::filename_to_ifstream("parameters.json"))); 
 ```
 
-## Manipulate the parameters
-
-### The parameters role
-
-The parameters define the camera settings: firmware, bias, operating mode... Only the parameters different from their default value need to be specified.
-
-To specify the parameters, one must write a JSON file. It consists in a text file with the following content:
-
+If the third argument is not provided, the default values are used. They are equivalent to the JSON file:
 ```json
 {
-    "firmware":                    "/usr/local/share/sepia/atis.1.1.1.bit",
-    "exposureMeasurementTrigger":  "changeDetection",
-    "columnsSelection":            [],
-    "selectFirstColumn":           true,
-    "rowsSelection":               [],
-    "selectFirstRow":              true,
-    "applySelectionTo":            "changeDetection",
-    "selectionIsRegionOfInterest": false,
-    "sendFakeEventPeriodically":   false,
-    "changeDetection": {
-        "resetSwitchBulkPotential":     207,
-        "photoreceptorFeedback":        243,
-        "refractoryPeriod":             216,
-        "follower":                     239,
-        "eventSourceAmplifier":          42,
-        "onEventThreshold":              51,
-        "offEventThreshold":             39,
-        "offEventInverter":              61,
-        "cascodePhotoreceptorFeedback": 154
+    "firmware": "/path/to/opal_kelly_atis_sepia/resources/atis.1.1.1.bit",
+    "exposure_measurement_trigger": "change_detection",
+    "columns_selection": [],
+    "select_first_column": true,
+    "rows_selection": [],
+    "select_first_row": true,
+    "apply_selection_to": "changeDetection",
+    "selection_is_region_of_interest": false,
+    "send_fake_event_periodically": false,
+    "change_detection": {
+        "reset_switch_bulk_potential": 207,
+        "photoreceptor_feedback": 243,
+        "refractory_period": 216,
+        "follower": 239,
+        "event_source_amplifier": 42,
+        "on_event_threshold": 51,
+        "off_event_threshold": 39,
+        "off_event_inverter": 61,
+        "cascode_photoreceptor_feedback": 154
     },
-    "exposureMeasurement": {
-        "comparatorTail":         54,
-        "comparatorHysteresis":   47,
-        "comparatorOutputStage":  57,
-        "upperThreshold":        243,
-        "lowerThreshold":        235
+    "exposure_measurement": {
+        "comparator_tail": 54,
+        "comparator_hysteresis": 47,
+        "comparator_output_stage": 57,
+        "upper_threshold": 243,
+        "lower_threshold": 235
     },
     "pullup": {
-        "exposureMeasurementAbscissaRequest": 131,
-        "exposureMeasurementOrdinateRequest": 155,
-        "changeDetectionAbscissaRequest":     151,
-        "changeDetectionOrdinateRequest":     117,
-        "abscissaAcknoledge":                 162,
-        "abscissaEncoder":                    162,
-        "ordinateEncoder":                    120
+        "exposure_measurement_abscissa_request": 131,
+        "exposure_measurement_ordinate_request": 155,
+        "change_detection_abscissa_request": 151,
+        "change_detection_ordinate_request": 117,
+        "abscissa_acknoledge": 162,
+        "abscissa_encoder": 162,
+        "ordinate_encoder": 120
     },
     "control": {
-        "exposureMeasurementTimeout":            49,
-        "sequentialExposureMeasurementTimeout":  45,
-        "abscissaAcknoledgeTimeout":             56,
-        "latchCellScanPulldown":                134,
-        "abscissaRequestPulldown":               87
+        "exposure_measurement_timeout": 49,
+        "sequential_exposure_measurement_timeout": 45,
+        "abscissa_acknoledge_timeout": 56,
+        "latch_cell_scan_pulldown": 134,
+        "abscissa_request_pulldown": 87
     }
 }
 ```
 
-These field have the following meaning:
-  - __firmware__: string value, the path to the firmware file.
-  - __exposureMeasurementTrigger__, __exposureMeasurementTrigger__, __columnsSelection__, __selectFirstColumn__, __rowsSelection__, __selectFirstRow__, __applySelectionTo__, __selectionIsRegionOfInterest: described in [Change the operating mode](#change-the-operating-mode).
-  - __sendFakeEventPeriodically__: boolean value, defines wether a fake event (with coordinates outside the pixels array) is sent every millisecond. It may be used to artificially increase the number of events and speed up the USB connection when there are very few events (only filled packets are sent), or for low-level debug.
-  - __changeDetection__, __exposureMeasurement__, __pullup__, __control__: described in [Change the biases](#change-the-biases).
+The fields have the following meaning:
+  - `firmware` (string): the path to the firmware file.
+  - `exposure_measurement_trigger` (string), `columns_selection` (array), `select_first_column` (boolean), `rows_selection` (array), `select_first_row` (boolean), `apply_selection_to` (string), `selection_is_region_of_interest` (boolean): used to [change the operating mode](#change-the-operating-mode).
+  - `send_fake_event_periodically` (boolean): defines wether a fake event (with coordinates outside the pixels array) is sent every millisecond. It may be used to artificially increase the number of events, decreasing latency when there are very few events, since only full USB packets are sent.
+  - `change_detection` (object), `exposure_measurement` (object), `pullup` (object), `control` (object): used to [change the biases](#change-the-biases).
 
-As an example, to use high-speed biases, the JSON file provided must contain:
+Only the parameters different from their default value need to be specified. As an example, to use high-speed biases, the JSON file must contain:
 ```json
 {
-    "changeDetection": {
-        "photoreceptorFeedback": 227,
-        "refractoryPeriod":      224,
-        "follower":              227,
-        "eventSourceAmplifier":   46,
-        "onEventThreshold":       61,
-        "offEventThreshold":      31
+    "change_detection": {
+        "photoreceptor_feedback": 227,
+        "refractory_period": 224,
+        "follower": 227,
+        "event_source_amplifier": 46,
+        "on_event_threshold": 61,
+        "off_event_threshold": 31
     }
 }
 ```
 
-Only the fields different from their default value are specified. The file is loaded at runtime, therefore you can modify it without recompiling your code.
-
-In order to load these settings, one must load the file as a `sepia::UnvalidatedParameter` and pass it to `make_camera`. As an example, with a JSON file with absolute path */Users/Bob/Desktop/highSpeedBias.json* (a path relative to the executable can be used as well), the following snippet loads and validates the parameters:
+If you are willing to programmatically edit the parameters, use the static method `opal_kelly_atis_sepia::camera::default_parameter` to get a complete copy of the default parameters. Use the load method to modify their values. The following snippets presents a programmatic bias change:
 
 ```cpp
-auto camera = opalKellyAtisSepia::make_camera(
-    handleEvent, 
-    handleException, 
-    sepia::make_unique<sepia::UnvalidatedParameter>("/Users/Bob/Desktop/highSpeedBias.json")
-);
+auto parameter = opal_kelly_atis_sepia::camera::default_parameter();
+auto subset_parameter = sepia::make_unique<sepia::object_parameter>(
+    "change_detection", sepia::make_unique<sepia::object_parameter>(
+        "photoreceptor_feedback", sepia::make_unique<sepia::char_parameter>(227),
+        "refractory_period", sepia::make_unique<sepia::char_parameter>(224),
+        "follower", sepia::make_unique<sepia::char_parameter>(227),
+        "event_source_amplifier", sepia::make_unique<sepia::char_parameter>(46),
+        "on_event_threshold", sepia::make_unique<sepia::char_parameter>(61),
+        "off_event_threshold", sepia::make_unique<sepia::char_parameter>(31)));
+parameter->load(*subset_parameter);
+
+auto camera = opal_kelly_atis_sepia::make_camera(
+    [](sepia::atis_event atis_event) {
+        // do something with atis_event
+    },
+    [](std::exception_ptr exception) {
+        // do something with exception
+    }, 
+    sepia::make_unique<sepia::unvalidated_parameter>(std::move(parameter)));
 ```
 
-If you are willing to programmatically edit the parameters, use `opalKellyAtisSepia::Camera::defaultParameter()` to get a complete copy of the default parameters. Use the load method to modify their values. The following snippets presents a programmatic bias change:
-
-```cpp
-auto parameter = opalKellyAtisSepia::Camera::defaultParameter();
-auto subsetParameter = sepia::make_unique<sepia::ObjectParameter>(
-    "changeDetection", sepia::make_unique<sepia::ObjectParameter>(
-        "photoreceptorFeedback", sepia::make_unique<sepia::CharParameter>(227),
-        "refractoryPeriod", sepia::make_unique<sepia::CharParameter>(224),
-        "follower", sepia::make_unique<sepia::CharParameter>(227),
-        "eventSourceAmplifier", sepia::make_unique<sepia::CharParameter>(46),
-        "onEventThreshold", sepia::make_unique<sepia::CharParameter>(61),
-        "offEventThreshold", sepia::make_unique<sepia::CharParameter>(31)
-    )
-);
-parameter->load(*subsetParameter);
-
-auto camera = opalKellyAtisSepia::make_camera(
-    handleEvent, 
-    handleException, 
-    sepia::make_unique<sepia::UnvalidatedParameter>(std::move(parameter))
-);
-```
-
-The complete parameter definition for the Opal Kelly Atis can be found in [opalKellyAtisSepia.hpp](../blob/master/source/opalKellyAtisSepia.hpp).
-
-### Change the operating mode
+## change the operating mode
 
 The fields associated with the operating mode have the following meaning:
   - __exposureMeasurementTrigger__: enum value, one of {`"changeDetection"`, `"sequential"`, `"manual"`}. Determines how exposure measurements are triggered:
