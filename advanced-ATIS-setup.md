@@ -130,6 +130,7 @@ The fields associated with the operating mode have the following meaning:
 - `selection_is_region_of_interest` (boolean): defines wether the pixels inside the selection form the region of interest, or wether the ones outside do. Used if either `columns_selection` or `rowsSelection` is not empty.
 
 The following table gives an overview of the operating modes for the different parameters combinations:
+
 | `exposure_measurement_trigger`, `apply_selectionto` | in the region of interest | outside the region of interest |
 |:---------------------------------------------------:|:-----------------------------:|:------------------------------:|
 | `"change_detection"`, `"change_detection"` | Change detection enabled, exposure measurement triggered by a change detection or the user | Change detection disabled, exposure measurement triggered by the user |
