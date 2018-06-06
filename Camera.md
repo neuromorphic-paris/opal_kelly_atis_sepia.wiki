@@ -1,30 +1,29 @@
-In header [&lt;opalKellyAtisSepia.hpp&gt;](../blob/master/source/opalKellyAtisSepia.hpp).
+In header ["../third_party/opal_kelly_atis_sepia/source/opal_kelly_atis_sepia.hpp"](../blob/master/source/opal_kelly_atis_sepia.hpp)
 
-`opal_kelly_atis_sepia::Camera` represents an ATIS connected to an Opal Kelly board. It is an abstract class, meant as a generic pointer to a specialized camera. It also holds static functions.
+`opal_kelly_atis_sepia::camera` represents an ATIS connected to an Opal Kelly board.
 
 ```cpp
-namespace opalKellyAtisSepia {
-    class Camera {
+namespace opal_kelly_atis_sepia {
+    class camera {
         public:
-            /// availableSerials returns the connected Opal Kelly ATIS cameras' serials.
-            static std::unordered_set<std::string> availableSerials();
+            /// available_serials returns the connected Opal Kelly ATIS cameras' serials.
+            static std::unordered_set<std::string> available_serials();
 
-            /// defaultParameter returns the default parameter used by the Opal Kelly ATIS.
-            static std::unique_ptr<sepia::Parameter> defaultParameter();
+            /// default_parameter returns the default parameter used by the Opal Kelly ATIS.
+            static std::unique_ptr<sepia::parameter> default_parameter();
 
             /// width returns the sensor width.
-            static constexpr std::size_t width();
+            static constexpr uint16_t width();
 
             /// height returns the sensor height.
-            static constexpr std::size_t height();
+            static constexpr uint16_t height();
 
             /// configuration contains the settings for the digital-to-analog converters on the FPGA.
-            static std::unordered_map<
-                std::string, std::unordered_map<
-                    std::string, std::unordered_map<
-                        std::string, uint32_t>>> configuration();
+            static std::
+                unordered_map<std::string, std::unordered_map<std::string, std::unordered_map<std::string, uint32_t>>>
+                configuration();
 
-            Camera();
+            camera();
 
             /// trigger sends a trigger signal to the camera.
             /// With default settings, this signal will trigger a change detection on every pixel.
@@ -33,11 +32,25 @@ namespace opalKellyAtisSepia {
 }
 ```
 
-`opalKellyAtisSepia::SpecialisedCamera` represents a template-specialized ATIS connected to an Opal Kelly board. It inherits [[sepia::SpecialisedCamera|https://github.com/neuromorphic-paris/sepia/wiki/SpecialisedCamera]] and `opalKellyAtisSepia::Camera`.
+`opal_kelly_atis_sepia::specialized_camera` represents a template-specialized ATIS connected to an Opal Kelly board.
 
 ```cpp
-namespace opalKellyAtisSepia {
+namespace opal_kelly_atis_sepia {
     template <typename HandleEvent, typename HandleException>
+    class specialized_camera : public camera,
+                               public sepia::specialized_camera<sepia::atis_event, HandleEvent, HandleException> {
+
+    template <typename HandleEvent, typename HandleException>
+        public:
+        specialized_camera<HandleEvent, HandleException>(
+            HandleEvent handle_event,
+            HandleException handle_exception,
+            std::unique_ptr<sepia::unvalidated_parameter> unvalidated_parameter,
+            std::size_t fifo_size,
+            std::string serial,
+            std::chrono::milliseconds sleep_duration);
+
+
     class SpecialisedCamera : public Camera, public sepia::SpecialisedCamera<sepia::Event, HandleEvent, HandleException>
         public:
             SpecialisedCamera<HandleEvent, HandleException>(
