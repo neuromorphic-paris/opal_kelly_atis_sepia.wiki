@@ -131,7 +131,7 @@ The fields associated with the operating mode have the following meaning:
 
 The following table gives an overview of the operating modes for the different parameters combinations:
 
-| `exposure_measurement_trigger`, `apply_selectionto` | in the region of interest | outside the region of interest |
+| `exposure_measurement_trigger`, `apply_selection_to` | in the region of interest | outside the region of interest |
 |:---------------------------------------------------:|:-----------------------------:|:------------------------------:|
 | `"change_detection"`, `"change_detection"` | Change detection enabled, exposure measurement triggered by a change detection or the user | Change detection disabled, exposure measurement triggered by the user |
 | `"change_detection"`, `"exposure_measurement"` | Change detection enabled, exposure measurement triggered by a change detection or the user | Change detection enabled, exposure measurement triggered by a change detection |
