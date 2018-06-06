@@ -129,19 +129,61 @@ The fields associated with the operating mode have the following meaning:
     - `"change_detection_and_exposure_measurement"`: the region of interest filters change detections and exposure measurements.
 - `selection_is_region_of_interest` (boolean): defines wether the pixels inside the selection form the region of interest, or wether the ones outside do. Used if either `columns_selection` or `rowsSelection` is not empty.
 
-The following table gives an overview of the operating modes for the different parameters combinations:
+The different combinations of `(exposure_measurement_trigger, apply_selection_to)` yield the following operating modes:
 
-| `exposure_measurement_trigger`, `apply_selection_to` | in the region of interest | outside the region of interest |
-|:---------------------------------------------------:|:-----------------------------:|:------------------------------:|
-| `"change_detection"`, `"change_detection"` | Change detection enabled, exposure measurement triggered by a change detection or the user | Change detection disabled, exposure measurement triggered by the user |
-| `"change_detection"`, `"exposure_measurement"` | Change detection enabled, exposure measurement triggered by a change detection or the user | Change detection enabled, exposure measurement triggered by a change detection |
-| `"change_detection"`, `"change_detection_and_exposure_measurement"` | Change detection enabled, exposure measurement triggered by a change detection or the user | Exposure measurement disabled, change detection disabled |
-| `"sequential"`, `"change_detection"` | Change detection enabled, exposure measurement triggered by a change detection, the end of the pixel below's exposure measurement or the user | Change detection disabled, exposure measurement triggered by the end of the pixel below's exposure measurement or the user |
-| `"sequential"`, `"exposure_measurement"` | Change detection enabled, exposure measurement triggered by the end of the pixel below's exposure measurement or the user | Change detection enabled, exposure measurement triggered the end of the pixel below's exposure measurement |
-| `"sequential"`, `"change_detection_and_exposure_measurement"` | Change detection enabled, exposure measurement triggered by a change detection, the end of the pixel below's exposure measurement or the user | Change detection disabled, exposure measurement triggered by the end of the pixel below's exposure measurement |
-| `"manual"`, `"change_detection"` | Change detection enabled, exposure measurement triggered by the user | Change detection disabled, exposure measurement triggered by the user |
-| `"manual"`, `"exposure_measurement"` | Change detection enabled, exposure measurement triggered by the user | Change detection enabled, exposure measurement disabled |
-| `"manual"`, `"change_detection_and_exposure_measurement"` | Change detection enabled, exposure measurement triggered by the user | Change detection disabled, exposure measurement disabled |
+#### `("change_detection", "change_detection")`
+
+| inside the region of interest | outside the region of interest |
+|:-----------------------------:|:------------------------------:|
+| Change detection enabled, exposure measurement triggered by a change detection or the user | Change detection disabled, exposure measurement triggered by the user |
+
+#### `("change_detection", "exposure_measurement")`
+
+| inside the region of interest | outside the region of interest |
+|:-----------------------------:|:------------------------------:|
+| Change detection enabled, exposure measurement triggered by a change detection or the user | Change detection enabled, exposure measurement triggered by a change detection |
+
+#### `("change_detection", "change_detection_and_exposure_measurement")`
+
+| inside the region of interest | outside the region of interest |
+|:-----------------------------:|:------------------------------:|
+| Change detection enabled, exposure measurement triggered by a change detection or the user | Exposure measurement disabled, change detection disabled |
+
+#### `("sequential", "change_detection")`
+
+| inside the region of interest | outside the region of interest |
+|:-----------------------------:|:------------------------------:|
+| Change detection enabled, exposure measurement triggered by a change detection, the end of the pixel below's exposure measurement or the user | Change detection disabled, exposure measurement triggered by the end of the pixel below's exposure measurement or the user |
+
+#### `("sequential", "exposure_measurement")`
+
+| inside the region of interest | outside the region of interest |
+|:-----------------------------:|:------------------------------:|
+| Change detection enabled, exposure measurement triggered by the end of the pixel below's exposure measurement or the user | Change detection enabled, exposure measurement triggered the end of the pixel below's exposure measurement |
+
+#### `("sequential", "change_detection_and_exposure_measurement")`
+
+| inside the region of interest | outside the region of interest |
+|:-----------------------------:|:------------------------------:|
+| Change detection enabled, exposure measurement triggered by a change detection, the end of the pixel below's exposure measurement or the user | Change detection disabled, exposure measurement triggered by the end of the pixel below's exposure measurement |
+
+#### `("manual", "change_detection")` 
+
+| inside the region of interest | outside the region of interest |
+|:-----------------------------:|:------------------------------:|
+| Change detection enabled, exposure measurement triggered by the user | Change detection disabled, exposure measurement triggered by the user |
+
+#### `("manual", "exposure_measurement")`
+
+| inside the region of interest | outside the region of interest |
+|:-----------------------------:|:------------------------------:|
+| Change detection enabled, exposure measurement triggered by the user | Change detection enabled, exposure measurement disabled |
+
+#### `("manual", "change_detection_and_exposure_measurement")`
+
+| inside the region of interest | outside the region of interest |
+|:-----------------------------:|:------------------------------:|
+| Change detection enabled, exposure measurement triggered by the user | Change detection disabled, exposure measurement disabled |
 
 ## change the biases
 
