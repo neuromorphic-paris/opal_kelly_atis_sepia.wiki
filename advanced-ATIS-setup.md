@@ -148,6 +148,8 @@ The following table gives an overview of the operating modes for the different p
 
 The biases naming convention used by the Opal Kelly ATIS Sepia library differs from the ATIS User Manual, and groups them in categories. This is meant to increase user-friendliness. The correspondence tables with the ATIS User Manual are given below. ⌊x⌋ is the floor function.
 
+### change_detection
+
 | name used by the Sepia library | name used by the ATIS User Manual | ATIS User Manual (a) to Sepia library (g) relationship |
 |:------------------------------:|:---------------------------------:|:------------------------------------------------------:|
 | reset_switch_bulk_potential    | TDbiasBulk                        | g = ⌊a / 3300 * 255⌋                                   |
