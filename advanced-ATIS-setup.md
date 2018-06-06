@@ -70,9 +70,9 @@ If the third argument is not provided, the default values are used. They are equ
 
 The fields have the following meaning:
 - `firmware` (string): the path to the firmware file.
-- `exposure_measurement_trigger` (string), `columns_selection` (array), `select_first_column` (boolean), `rows_selection` (array), `select_first_row` (boolean), `apply_selection_to` (string), `selection_is_region_of_interest` (boolean): used to [change the operating mode](#change-the-operating-mode).
+- `exposure_measurement_trigger` (string), `columns_selection` (array), `select_first_column` (boolean), `rows_selection` (array), `select_first_row` (boolean), `apply_selection_to` (string) and `selection_is_region_of_interest` (boolean): used to [change the operating mode](#change-the-operating-mode).
 - `send_fake_event_periodically` (boolean): defines wether a fake event (with coordinates outside the pixels array) is sent every millisecond. It may be used to artificially increase the number of events, decreasing latency when there are very few events, since only full USB packets are sent.
-- `change_detection` (object), `exposure_measurement` (object), `pullup` (object), `control` (object): used to [change the biases](#change-the-biases).
+- `change_detection` (object), `exposure_measurement` (object), `pullup` (object) and `control` (object): used to [change the biases](#change-the-biases).
 
 Only the parameters different from their default value need to be specified. As an example, to use high-speed biases, the JSON file must contain:
 ```json
@@ -130,68 +130,64 @@ The fields associated with the operating mode have the following meaning:
 - `selection_is_region_of_interest` (boolean): defines wether the pixels inside the selection form the region of interest, or wether the ones outside do. Used if either `columns_selection` or `rowsSelection` is not empty.
 
 The following table gives an overview of the operating modes for the different parameters combinations:
+| `exposure_measurement_trigger`, `apply_selectionto` | in the region of interest | outside the region of interest |
+|:---------------------------------------------------:|:-----------------------------:|:------------------------------:|
+| `"change_detection"`, `"change_detection"` | Change detection enabled, exposure measurement triggered by a change detection or the user | Change detection disabled, exposure measurement triggered by the user |
+| `"change_detection"`, `"exposure_measurement"` | Change detection enabled, exposure measurement triggered by a change detection or the user | Change detection enabled, exposure measurement triggered by a change detection |
+| `"change_detection"`, `"change_detection_and_exposure_measurement"` | Change detection enabled, exposure measurement triggered by a change detection or the user | Exposure measurement disabled, change detection disabled |
+| `"sequential"`, `"change_detection"` | Change detection enabled, exposure measurement triggered by a change detection, the end of the pixel below's exposure measurement or the user | Change detection disabled, exposure measurement triggered by the end of the pixel below's exposure measurement or the user |
+| `"sequential"`, `"exposure_measurement"` | Change detection enabled, exposure measurement triggered by the end of the pixel below's exposure measurement or the user | Change detection enabled, exposure measurement triggered the end of the pixel below's exposure measurement |
+| `"sequential"`, `"change_detection_and_exposure_measurement"` | Change detection enabled, exposure measurement triggered by a change detection, the end of the pixel below's exposure measurement or the user | Change detection disabled, exposure measurement triggered by the end of the pixel below's exposure measurement |
+| `"manual"`, `"change_detection"` | Change detection enabled, exposure measurement triggered by the user | Change detection disabled, exposure measurement triggered by the user |
+| `"manual"`, `"exposure_measurement"` | Change detection enabled, exposure measurement triggered by the user | Change detection enabled, exposure measurement disabled |
+| `"manual"`, `"change_detection_and_exposure_measurement"` | Change detection enabled, exposure measurement triggered by the user | Change detection disabled, exposure measurement disabled |
 
-| __exposureMeasurementTrigger__, __applySelectionTo__           | Within the region of interest | Outside the region of interest |
-|:--------------------------------------------------------------:|:-----------------------------:|:------------------------------:|
-| `"changeDetection"`, `"changeDetection"`                       | Change detection enabled, exposure measurement triggered by a change detection or the user | Change detection disabled, exposure measurement triggered by the user |
-| `"changeDetection"`, `"exposureMeasurement"`                   | Change detection enabled, exposure measurement triggered by a change detection or the user | Change detection enabled, exposure measurement triggered by a change detection |
-| `"changeDetection"`, `"changeDetectionAndExposureMeasurement"` | Change detection enabled, exposure measurement triggered by a change detection or the user | Exposure measurement disabled, change detection disabled |
-| `"sequential"`, `"changeDetection"`                            | Change detection enabled, exposure measurement triggered by a change detection, the end of the pixel below's exposure measurement or the user | Change detection disabled, exposure measurement triggered by the end of the pixel below's exposure measurement or the user |
-| `"sequential"`, `"exposureMeasurement"`                        | Change detection enabled, exposure measurement triggered by the end of the pixel below's exposure measurement or the user | Change detection enabled, exposure measurement triggered the end of the pixel below's exposure measurement |
-| `"sequential"`, `"changeDetectionAndExposureMeasurement"`      | Change detection enabled, exposure measurement triggered by a change detection, the end of the pixel below's exposure measurement or the user | Change detection disabled, exposure measurement triggered by the end of the pixel below's exposure measurement |
-| `"manual"`, `"changeDetection"`                                | Change detection enabled, exposure measurement triggered by the user | Change detection disabled, exposure measurement triggered by the user |
-| `"manual"`, `"exposureMeasurement"`                            | Change detection enabled, exposure measurement triggered by the user | Change detection enabled, exposure measurement disabled |
-| `"manual"`, `"changeDetectionAndExposureMeasurement"`          | Change detection enabled, exposure measurement triggered by the user | Change detection disabled, exposure measurement disabled |
+## change the biases
 
-### Change the biases
+`change_detection` (object), `exposure_measurement` (object), `pullup` (object) and `control` (object) represent biases categories. Each element in these objects must be an integer in the range [0, 255].
 
- __changeDetection__, __exposureMeasurement__, __pullup__, __control__ are object parameters, which represent biases categories. Each element within these objects is a number value within the range [0, 255].
+The biases naming convention used by the Opal Kelly ATIS Sepia library differs from the ATIS User Manual, and groups them in categories. This is meant to increase user-friendliness. The correspondence tables with the ATIS User Manual are given below. ⌊x⌋ is the floor function.
 
-The Sepia library uses a different naming convention for the biases compared to the ATIS User Manual, and groups them in categories. This is meant to increase user-friendliness. The correspondence tables with the ATIS User Manual are given below. ⌊x⌋ is the floor function.
+| name used by the Sepia library | name used by the ATIS User Manual | ATIS User Manual (a) to Sepia library (g) relationship |
+|:------------------------------:|:---------------------------------:|:------------------------------------------------------:|
+| reset_switch_bulk_potential    | TDbiasBulk                        | g = ⌊a / 3300 * 255⌋                                   |
+| photoreceptor_feedback         | TDbiasPR                          | g = ⌊a / 3300 * 255⌋                                   |
+| refractory_period              | TDbiasRefr                        | g = ⌊a / 3300 * 255⌋                                   |
+| follower                       | TDbiasFo                          | g = ⌊a / 3300 * 255⌋                                   |
+| event_source_amplifier         | TDbiasDiff                        | g = ⌊a / 3300 * 255⌋                                   |
+| on_event_threshold             | TDbiasDiffOn                      | g = ⌊a / 3300 * 255⌋                                   |
+| off_event_threshold            | TDbiasDiffOff                     | g = ⌊a / 3300 * 255⌋                                   |
+| off_event_inverter             | TDbiasInv                         | g = ⌊a / 3300 * 255⌋                                   |
+| cascode_photoreceptor_feedback | TDbiasCas                         | g = ⌊a / 3300 * 255⌋                                   |
 
-#### changeDetection
+### exposure_measurement
 
-| Name used by the Sepia library | Name used by the ATIS User Manual | ATIS User Manual (a) to Sepia library (g) relationship |
-|:-----------------------------:|:---------------------------------:|:-----------------------------------------------------:|
-| resetSwitchBulkPotential      | TDbiasBulk                        | g = ⌊a / 3300 * 255⌋                                  |
-| photoreceptorFeedback         | TDbiasPR                          | g = ⌊a / 3300 * 255⌋                                  |
-| refractoryPeriod              | TDbiasRefr                        | g = ⌊a / 3300 * 255⌋                                  |
-| follower                      | TDbiasFo                          | g = ⌊a / 3300 * 255⌋                                  |
-| eventSourceAmplifier          | TDbiasDiff                        | g = ⌊a / 3300 * 255⌋                                  |
-| onEventThreshold              | TDbiasDiffOn                      | g = ⌊a / 3300 * 255⌋                                  |
-| offEventThreshold             | TDbiasDiffOff                     | g = ⌊a / 3300 * 255⌋                                  |
-| offEventInverter              | TDbiasInv                         | g = ⌊a / 3300 * 255⌋                                  |
-| cascodePhotoreceptorFeedback  | TDbiasCas                         | g = ⌊a / 3300 * 255⌋                                  |
+| name used by the Sepia library | name used by the ATIS User Manual | ATIS User Manual (a) to Sepia library (g) relationship |
+|:------------------------------:|:---------------------------------:|:------------------------------------------------------:|
+| comparator_tail                | APSbiasTail                       | g = ⌊a / 3300 * 255⌋                                   |
+| comparator_hysteresis          | APSbiasHyst                       | g = ⌊a / 3300 * 255⌋                                   |
+| comparator_output_stage        | APSbiasOut                        | g = ⌊a / 3300 * 255⌋                                   |
+| upper_threshold                | APSvrefH                          | g = ⌊a / 3300 * 255⌋                                   |
+| lower_threshold                | APSvrefL                          | g = ⌊a / 3300 * 255⌋                                   |
 
-#### exposureMeasurement
+### pullup
 
-| Name used by the Sepia library | Name used by the ATIS User Manual | ATIS User Manual (a) to Sepia library (g) relationship |
-|:-----------------------------:|:---------------------------------:|:-----------------------------------------------------:|
-| comparatorTail                | APSbiasTail                       | g = ⌊a / 3300 * 255⌋                                  |
-| comparatorHysteresis          | APSbiasHyst                       | g = ⌊a / 3300 * 255⌋                                  |
-| comparatorOutputStage         | APSbiasOut                        | g = ⌊a / 3300 * 255⌋                                  |
-| upperThreshold                | APSvrefH                          | g = ⌊a / 3300 * 255⌋                                  |
-| lowerThreshold                | APSvrefL                          | g = ⌊a / 3300 * 255⌋                                  |
+| name used by the Sepia library        | name used by the ATIS User Manual | ATIS User Manual (a) to Sepia library (g) relationship |
+|:-------------------------------------:|:---------------------------------:|:------------------------------------------------------:|
+| exposure_measurement_abscissa_request | APSbiasReqPuX                     | g = ⌊a / 1800 * 255⌋                                   |
+| exposure_measurement_ordinate_request | APSbiasReqPuY                     | g = ⌊a / 1800 * 255⌋                                   |
+| change_detection_abscissa_request     | TDbiasReqPuX                      | g = ⌊a / 1800 * 255⌋                                   |
+| change_detection_ordinate_request     | TDbiasReqPuY                      | g = ⌊a / 1800 * 255⌋                                   |
+| abscissa_acknoledge                   | CtrlbiasGB                        | g = ⌊a / 1800 * 255⌋                                   |
+| abscissa_encoder                      | biasSendReqPdX                    | g = ⌊a / 1800 * 255⌋                                   |
+| ordinate_encoder                      | biasSendReqPdY                    | g = ⌊a / 1800 * 255⌋                                   |
 
-#### pullup
+### control
 
-| Name used by the Sepia library      | Name used by the ATIS User Manual | ATIS User Manual (a) to Sepia library (g) relationship |
-|:----------------------------------:|:---------------------------------:|:-----------------------------------------------------:|
-| exposureMeasurementAbscissaRequest | APSbiasReqPuX                     | g = ⌊a / 1800 * 255⌋                                  |
-| exposureMeasurementOrdinateRequest | APSbiasReqPuY                     | g = ⌊a / 1800 * 255⌋                                  |
-| changeDetectionAbscissaRequest     | TDbiasReqPuX                      | g = ⌊a / 1800 * 255⌋                                  |
-| changeDetectionOrdinateRequest     | TDbiasReqPuY                      | g = ⌊a / 1800 * 255⌋                                  |
-| abscissaAcknoledge                 | CtrlbiasGB                        | g = ⌊a / 1800 * 255⌋                                  |
-| abscissaEncoder                    | biasSendReqPdX                    | g = ⌊a / 1800 * 255⌋                                  |
-| ordinateEncoder                    | biasSendReqPdY                    | g = ⌊a / 1800 * 255⌋                                  |
-
-#### control
-
-| Name used by the Sepia library        | Name used by the ATIS User Manual | ATIS User Manual (a) to Sepia library (g) relationship |
-|:------------------------------------:|:---------------------------------:|:-----------------------------------------------------:|
-| exposureMeasurementTimeout           | CtrlbiasDelAPS                    | g = ⌊a / 1800 * 255⌋                                  |
-| sequentialExposureMeasurementTimeout | CtrlbiasseqDelAPS                 | g = ⌊a / 1800 * 255⌋                                  |
-| abscissaAcknoledgeTimeout            | CtrlbiasDelTD                     | g = ⌊a / 1800 * 255⌋                                  |
-| latchCellScanPulldown                | CtrlbiasLBBuff                    | g = ⌊a / 1800 * 255⌋                                  |
-| abscissaRequestPulldown              | CtrlbiasLP                        | g = ⌊a / 1800 * 255⌋                                  |
- 
+| name used by the Sepia library          | name used by the ATIS User Manual | ATIS User Manual (a) to Sepia library (g) relationship |
+|:---------------------------------------:|:---------------------------------:|:------------------------------------------------------:|
+| exposure_measurement_timeout            | CtrlbiasDelAPS                    | g = ⌊a / 1800 * 255⌋                                   |
+| sequential_exposure_measurement_timeout | CtrlbiasseqDelAPS                 | g = ⌊a / 1800 * 255⌋                                   |
+| abscissa_acknoledge_timeout             | CtrlbiasDelTD                     | g = ⌊a / 1800 * 255⌋                                   |
+| latch_cell_scan_pulldown                | CtrlbiasLBBuff                    | g = ⌊a / 1800 * 255⌋                                   |
+| abscissa_request_pulldown               | CtrlbiasLP                        | g = ⌊a / 1800 * 255⌋                                   |
