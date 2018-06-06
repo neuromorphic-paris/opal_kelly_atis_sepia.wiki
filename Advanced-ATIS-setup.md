@@ -4,23 +4,7 @@
 
 ---
 
-## opalKellyAtisSepia::make_camera arguments
-
-`opalKellyAtisSepia::make_camera` has the following signature:
-
-```cpp
-std::unique_ptr<opalKellyAtisSepia::Camera> opalKellyAtisSepia::make_camera(
-    HandleEvent handleEvent,
-    HandleException handleException,
-    std::unique_ptr<sepia::UnvalidatedParameter> unvalidatedParameter = sepia::make_unique<sepia::UnvalidatedParameter>(std::string()),
-    std::size_t fifoSize = 1 << 24,
-    std::string serial = std::string(),
-    std::chrono::milliseconds sleepDuration = std::chrono::milliseconds(10)
-);
-
-```
-
-### the parameters role
+## the parameters role
 
 The parameters define the camera settings, firmware, bias and operating mode. To read parameters from the file *paramters.json*, the following code can be used:
 
