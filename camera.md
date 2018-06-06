@@ -54,9 +54,11 @@ namespace opal_kelly_atis_sepia {
 - The expression `handle_event(event)`, where `event` is a `sepia::atis_event` object, must be valid.
 - The statement `handle_exception(exception)`, where exception is a `std::exception_ptr` object, must be valid.
 - `unvalidated_parameter` defines parameters to override default values. See [[advanced ATIS setup]] for details.
-- `fifo_size` is the size of the computer-hosted circular FIFO.
-- `serial` is a target serial to connect to. If an empty string is provided, the first camera available (as listed by the Opal Kelly library) is used.
-- `sleep_duration` is the idle time after an unsuccessful ATIS polling.
+- `fifo_size` is the size of the computer-hosted circular FIFO. Unlike the FIFO on the ATIS, this buffer is stored on the computer. It decouples ATIS polling and event handling.
+- `serial` is a target serial to connect to. Use the static method `opal_kelly_atis_sepia::camera::available_serials()` to list the available serials. If an empty string is provided, the first camera available (as listed by the Opal Kelly library) is used.
+- `sleep_duration` is the idle time after an unsuccessful ATIS polling. It is a trade-off between latency (decreases with a decreasing sleep duration) and computation power (decreases with an increasing sleep duration). 
+- `serial` is the target ATIS serial number. If the provided serial is an empty string, a camera is randomly chosen among the available ones. 
+- `sleepDuration` is the sleep time between two empty camera polls. 
 
 `opal_kelly_atis_sepia::make_camera` can be used to create an `opal_kelly_atis_sepia::camera` from functors:
 
