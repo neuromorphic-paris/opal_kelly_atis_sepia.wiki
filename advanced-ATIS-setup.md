@@ -69,10 +69,10 @@ If the third argument is not provided, the default values are used. They are equ
 ```
 
 The fields have the following meaning:
-  - `firmware` (string): the path to the firmware file.
-  - `exposure_measurement_trigger` (string), `columns_selection` (array), `select_first_column` (boolean), `rows_selection` (array), `select_first_row` (boolean), `apply_selection_to` (string), `selection_is_region_of_interest` (boolean): used to [change the operating mode](#change-the-operating-mode).
-  - `send_fake_event_periodically` (boolean): defines wether a fake event (with coordinates outside the pixels array) is sent every millisecond. It may be used to artificially increase the number of events, decreasing latency when there are very few events, since only full USB packets are sent.
-  - `change_detection` (object), `exposure_measurement` (object), `pullup` (object), `control` (object): used to [change the biases](#change-the-biases).
+- `firmware` (string): the path to the firmware file.
+- `exposure_measurement_trigger` (string), `columns_selection` (array), `select_first_column` (boolean), `rows_selection` (array), `select_first_row` (boolean), `apply_selection_to` (string), `selection_is_region_of_interest` (boolean): used to [change the operating mode](#change-the-operating-mode).
+- `send_fake_event_periodically` (boolean): defines wether a fake event (with coordinates outside the pixels array) is sent every millisecond. It may be used to artificially increase the number of events, decreasing latency when there are very few events, since only full USB packets are sent.
+- `change_detection` (object), `exposure_measurement` (object), `pullup` (object), `control` (object): used to [change the biases](#change-the-biases).
 
 Only the parameters different from their default value need to be specified. As an example, to use high-speed biases, the JSON file must contain:
 ```json
@@ -115,21 +115,19 @@ auto camera = opal_kelly_atis_sepia::make_camera(
 ## change the operating mode
 
 The fields associated with the operating mode have the following meaning:
-  - __exposureMeasurementTrigger__: enum value, one of {`"changeDetection"`, `"sequential"`, `"manual"`}. Determines how exposure measurements are triggered:
+- `exposure_measurement_trigger` (string): one of {`"changeDetection"`, `"sequential"`, `"manual"`}. Determines how exposure measurements are triggered:
     - `"changeDetection"`: a change detection on a pixel triggers the exposure measurement for that pixel.
     - `"sequential"`: the exposure measurement's end for a pixel triggers the exposure measurement for the next pixel in the same column.
-    - `"manual"`: exposure measurements are triggered at once for all the pixel when requested (see `Sepia::OpalKellyAtisCamera::trigger`).
-  - __selectFirstColumn__: boolean value, determines wether the first column is in the selection. Relevant under the condition that columnsSelection is not empty.
-  - __columnsSelection__: list value of number values within the range [1, 304], describes how the columns are selected. Each value in the list defines the number of adjacent columns that should have the same relationship towards the selection (inside or outside). This property is inverted at each number, and starts with the value given by selectFirstColumn. If the sum of all the numbers in the list is smaller than 304, the pattern is repeated (or inverse-repeated if it contains an odd number of values).
-  - __selectFirstRow__: boolean value, determines wether the first column is in the selection. Relevant under the condition that rowsSelection is not empty.
-  - __rowsSelection__: list value of number values within the range [1, 240], describes how the rows are selected. Each value in the list defines the number of adjacent rows that should have the same relationship towards the selection (inside or outside). This property is inverted at each number, and starts with the value given by selectFirstRow. If the sum of all the numbers in the list is smaller than 240, the pattern is repeated (or inverse-repeated if it contains an odd number of values).
-  - __applySelectionTo__: enum value, one of {`"changeDetection"`, `"exposureMeasurement"`, `"changeDetectionAndExposureMeasurement"`}. Determines which part of the pixels is filtered by the region of interest:
-    - `"changeDetection"`: the region of interest filters change detections only.
-    - `"exposureMeasurement"`: the region of interest filters exposure measurements only.
-    - `"changeDetectionAndExposureMeasurement"`: the region of interest filters change detections and exposure measurements.
-
-    Relevant under the condition that columnsSelection or rowsSelection is not empty.
-  - __selectionIsRegionOfInterest__: boolean value, defines wether the pixels inside the selection form the region of interest, or wether the ones outside do. Relevant under the condition that columnsSelection or rowsSelection is not empty.
+    - `"manual"`: exposure measurements are triggered at once for all the pixel when requested using `opal_kelly_atis_camera::trigger`.
+- `columns_selection` (array): must contain integers in the range [1, 304]. It describes which pixel columns are activated. Each value in the list defines the number of adjacent columns that should have the same relationship towards the selection (inside or outside). This property is inverted at each number, and starts with the value given by `select_first_column`. If the sum of all the numbers in the list is smaller than 304, the pattern is repeated (or inverse-repeated if it contains an odd number of values).
+- `select_first_column` (boolean): determines wether the first column (left) is in the selection. Used if `columns_selection` is not empty.
+- `rows_selection` (array): must contain integers in the range [1, 240]. It describes which pixel rows are activated. Each value in the list defines the number of adjacent columns that should have the same relationship towards the selection (inside or outside). This property is inverted at each number, and starts with the value given by `select_first_column`. If the sum of all the numbers in the list is smaller than 240, the pattern is repeated (or inverse-repeated if it contains an odd number of values).
+- `select_first_row` (boolean): determines wether the first row (bottom) is in the selection. Used if `rows_selection` is not empty.
+- `apply_selection_to` (string): one of {`"change_detection"`, `"exposure_measurement"`, `"change_detection_and_exposure_measurement"`}. Used if either `columns_selection` or `rowsSelection` is not empty. Determines which part of the pixels is filtered by the region of interest:
+    - `"change_detection"`: the region of interest filters change detections only.
+    - `"exposure_measurement"`: the region of interest filters exposure measurements only.
+    - `"change_detection_and_exposure_measurement"`: the region of interest filters change detections and exposure measurements.
+- `selection_is_region_of_interest` (boolean): defines wether the pixels inside the selection form the region of interest, or wether the ones outside do. Used if either `columns_selection` or `rowsSelection` is not empty.
 
 The following table gives an overview of the operating modes for the different parameters combinations:
 
