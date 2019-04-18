@@ -7,7 +7,7 @@ namespace opal_kelly_atis_sepia {
     class camera {
         public:
             /// available_serials returns the connected Opal Kelly ATIS cameras' serials.
-            static std::unordered_set<std::string> available_serials();
+            static std::vector<std::string> available_serials();
 
             /// default_parameter returns the default parameter used by the Opal Kelly ATIS.
             static std::unique_ptr<sepia::parameter> default_parameter();
